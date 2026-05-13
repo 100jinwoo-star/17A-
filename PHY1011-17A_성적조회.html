@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공학물리학(1) 실험 성적 조회 - PHY1011-17-A</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:#f5f6fa;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+.wrap{width:100%;max-width:520px}
+.header{text-align:center;margin-bottom:2rem}
+.header h1{font-size:1.15rem;font-weight:600;color:#1a1a2e;margin-bottom:.35rem}
+.header p{font-size:.82rem;color:#888;line-height:1.5}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 20px rgba(0,0,0,.08);padding:2rem}
+.field{margin-bottom:.8rem}
+.field input{width:100%;height:44px;border:1.5px solid #dde1ec;border-radius:10px;padding:0 1rem;font-size:.95rem;font-family:inherit;outline:none;transition:border-color .2s}
+.field input:focus{border-color:#003876}
+.submit-btn{width:100%;height:44px;background:#003876;color:#fff;border:none;border-radius:10px;font-size:.95rem;font-family:inherit;font-weight:600;cursor:pointer;margin-top:.4rem}
+.submit-btn:hover{background:#00255a}
+.notice{font-size:.78rem;color:#aaa;text-align:center;margin-top:1.2rem;line-height:1.9}
+.err{background:#fff3f3;border:1px solid #ffd5d5;border-radius:10px;padding:.9rem 1rem;color:#c0392b;font-size:.88rem;text-align:center;display:none;margin-top:.8rem}
+#result{display:none;margin-top:1.4rem}
+.name-row{font-size:.95rem;font-weight:600;color:#1a1a2e;margin-bottom:1rem;padding-bottom:.9rem;border-bottom:1px solid #eef0f7}
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.exp-cell{background:#f8f9fc;border-radius:10px;padding:.75rem .6rem;text-align:center}
+.exp-cell .en{font-size:.72rem;color:#a0a6bc;margin-bottom:.4rem;line-height:1.4}
+.exp-cell .ev{font-size:1.25rem;font-weight:700;letter-spacing:.01em;color:#1a1a2e}
+.gAp{color:#0a5e2f}.gA0{color:#1a7a43}.gAm{color:#2a9657}
+.gBp{color:#1a4a8a}.gB0{color:#2060aa}.gBm{color:#3376c8}
+.gCp{color:#7a5200}.gC0{color:#9a6800}.gCm{color:#ba7e00}
+.skip{font-size:.72rem !important;font-weight:500 !important;color:#bbb !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>공학물리학(1) 실험 성적 조회</h1>
+    <p>PHY1011-17-A &nbsp;|&nbsp; 2026학년도 1학기<br>학번을 입력하여 본인의 실험 성적을 확인하세요.</p>
+  </div>
+  <div class="card">
+    <div class="field">
+      <input type="text" id="sid" placeholder="학번" maxlength="10" inputmode="numeric">
+    </div>
+    <div class="field">
+      <input type="email" id="email" placeholder="런어스 등록 이메일">
+    </div>
+    <button class="submit-btn" id="btn">조회</button>
+    <div class="notice">본인의 학번으로만 조회하세요.<br>성적 산정 방식: 상대평가 A 30% / B 40% / C 30%</div>
+    <div class="err" id="err"></div>
+    <div id="result">
+      <div class="name-row" id="r-name"></div>
+      <div class="exp-grid" id="r-grid"></div>
+    </div>
+  </div>
+</div>
+<script>
+var EM={"2026143042": "byekayya@naver.com", "2026142003": "jamiechang2006@gmail.com", "2026142026": "wonny0077@gmail.com", "2026144032": "alivehdh@naver.com", "2026101252": "seouhan1116@gmail.com", "2026142051": "heon071600@naver.com", "2026142161": "hwalexj@gmail.com", "2026143052": "yihyun3750@gmail.com", "2025144045": "lxjxs10@naver.com", "2026101124": "jykang0807@naver.com", "2026141081": "ksy15ht@gmail.com", "2025142084": "hyeongunkim03@yonsei.ac.kr", "2026101229": "hj7267@hanmail.net", "2026142006": "lee2007jw2@yonsei.ac.kr", "2026101052": "shlee.7320@gmail.com", "2026101189": "ojm070507@gmail.com", "2026101182": "marie20060925@gmail.com", "2026143524": "heeejaeseo@gmail.com", "2026144026": "shho1023@gmail.com", "2026142133": "kevinsin0731@naver.com", "2026141036": "2007seungbin@gmail.com", "2026143035": "07swshin@gmail.com", "2026142102": "hgwoo06@gmail.com", "2026144006": "hyunee0823@naver.com", "2026101247": "jungwooyou06@gmail.com", "2026141028": "ysh63007@gmail.com"};
+var NM={"2026144026":"성현호","2026101189":"오지민","2026101229":"이한검","2026141081":"강수연","2026142133":"신강섭","2026142006":"이재원","2026144006":"양현","2026101182":"박수현","2026142161":"정효원","2026144032":"하도현","2026143052":"정이현","2026142102":"우현균","2026142003":"장재민","2026141036":"신승빈","2025142084":"김형운","2026142026":"최승원","2026101124":"강준영","2026101052":"이서현","2026143524":"서희재","2026143042":"변지혁","2026101252":"한서우","2025144045":"갈민서","2026143035":"신승원","2026141028":"육상현","2026142051":"황상헌","2026101247":"유정우"};
+var GR={"2026144026":["A+","B0","A0","A+","C0","C0"],"2026101189":["A+","B-","A0","B0","B+","A0"],"2026101229":["B0","B+","B0","A0","A0","B+"],"2026141081":["B+","A+","A+","A0","A-","A+"],"2026142133":["B-","A0","B+","B0","A+","A+"],"2026142006":["C+","C-","C0","A0","B0","C-"],"2026144006":["C0","A0","A-","B0","C-","A0"],"2026101182":["A0","A0","B0","B0","A+","A-"],"2026142161":["C+","B-","C+","C+","B-","C+"],"2026144032":["C0","B0","A-","B-","B0","B-"],"2026143052":["B+","C+","B-","A-","C+","A-"],"2026142102":["B0","A-","A-","A-","A0","C0"],"2026142003":["A0","A-","C0","A+","B+","B+"],"2026141036":["A0","A+","A+","A-","B-","B+"],"2025142084":["A-","C+","C-","C0","B0","C+"],"2026142026":["B0","C0","B0","B-","C-","B0"],"2026101124":["B-","B0","B+","C-","C+","B0"],"2026101052":["C0","A-","C0","B-","A-","미제출"],"2026143524":["C-","C0","C+","C0","C0","B0"],"2026143042":["B-","B0","B0","B+","B0","B-"],"2026101252":["C-","C-","C-","C-","C0","C-"],"2025144045":["B+","C0","B-","C0","미제출","미제출"],"2026143035":["미제출","B+","B-","C+","미제출","C0"],"2026141028":["B0","B+","A0","B+","B+","B0"],"2026142051":["A-","B-","B+","B+","A0","A0"],"2026101247":["채점불가","채점불가","채점불가","채점불가","미제출","미제출"]};
+var EN=["실험 1<br>자유낙하","실험 2<br>원운동","실험 3<br>일&#xB7;에너지","실험 4<br>운동량","실험 5<br>회전운동","실험 6<br>각운동량"];
+var GM={"A+":"gAp","A0":"gA0","A-":"gAm","B+":"gBp","B0":"gB0","B-":"gBm","C+":"gCp","C0":"gC0","C-":"gCm"};
+function lookup(){
+  var sid=document.getElementById("sid").value.trim();
+  var email=document.getElementById("email").value.trim().toLowerCase();
+  var err=document.getElementById("err");
+  document.getElementById("result").style.display="none";
+  err.style.display="none";
+  if(!sid||!email){err.textContent="학번과 이메일을 모두 입력해 주세요.";err.style.display="block";return;}
+  if(!GR[sid]){err.textContent="해당 학번을 찾을 수 없습니다. 학번을 다시 확인해 주세요.";err.style.display="block";return;}
+  if((EM[sid]||"").toLowerCase()!==email){err.textContent="이메일이 일치하지 않습니다. 런어스에 등록된 이메일을 입력해 주세요.";err.style.display="block";return;}
+  document.getElementById("r-name").textContent=NM[sid];
+  var grid=document.getElementById("r-grid");
+  grid.innerHTML="";
+  var gs=GR[sid];
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i];
+    var gc=GM[g]||"skip";
+    var d=document.createElement("div");
+    d.className="exp-cell";
+    d.innerHTML='<div class="en">'+EN[i]+'</div><div class="ev '+gc+'">'+g+'</div>';
+    grid.appendChild(d);
+  }
+  document.getElementById("result").style.display="block";
+}
+document.getElementById("btn").onclick=lookup;
+document.getElementById("email").onkeydown=function(e){if(e.key==="Enter")lookup();};
+document.getElementById("sid").onkeydown=function(e){if(e.key==="Enter")document.getElementById("email").focus();};
+</script>
+</body>
+</html>
